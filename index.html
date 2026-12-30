@@ -1,0 +1,472 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>GT HUB - Football Intelligence</title>
+<style>
+:root{--bg:#0b1120;--panel:#151f31;--panel2:#1d2940;--line:#293750;--white:#f4f7fc;--muted:#91a0b8;--green:#20d18b;--red:#ff6474;--gold:#ffc65a;--blue:#61a9ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--white);font-family:Arial,sans-serif}
+header{padding:22px 17px;background:#111b2c;border-bottom:1px solid var(--line)}
+.brand{font-size:27px;font-weight:900;letter-spacing:2px}
+.brand span{color:var(--green)}
+.subtitle{font-size:11px;color:var(--muted);margin-top:5px;letter-spacing:2px}
+nav{display:flex;gap:7px;overflow-x:auto;padding:12px;background:#101827;position:sticky;top:0;z-index:5}
+nav button{white-space:nowrap;background:var(--panel);color:var(--muted);border:1px solid var(--line);padding:11px 13px;border-radius:8px;font-weight:bold}
+nav button.active{background:var(--green);color:#07150f}
+main{padding:15px;max-width:900px;margin:auto}
+h2{font-size:19px;margin:12px 0}
+h3{font-size:15px}
+p{color:var(--muted);font-size:13px;line-height:1.5}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:15px;margin-bottom:12px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.tag{font-size:10px;padding:5px 8px;border-radius:5px;background:var(--panel2);color:var(--muted)}
+.green{color:var(--green)}.red{color:var(--red)}.gold{color:var(--gold)}
+.big{font-size:25px;font-weight:bold}
+button{cursor:pointer}
+.primary{background:var(--green);color:#07150f;border:0;border-radius:8px;padding:12px;font-weight:bold}
+.secondary{background:var(--panel2);color:white;border:1px solid var(--line);border-radius:8px;padding:10px}
+.danger{background:#46212c;color:#ff9ba7;border:1px solid #783443;border-radius:7px;padding:8px}
+input,select{width:100%;padding:12px;background:#0d1728;color:white;border:1px solid var(--line);border-radius:7px;margin:5px 0 12px;font-size:14px}
+label{font-size:12px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{background:#101a2b;padding:12px;border-radius:8px}
+.stat small{display:block;color:var(--muted);font-size:11px;margin-bottom:7px}
+.stat strong{font-size:21px}
+.bar{height:7px;background:#293750;border-radius:10px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:var(--green)}
+.player{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.player-info{flex:1}
+.player-name{font-weight:bold;font-size:15px}
+.player-meta{font-size:11px;color:var(--muted);margin-top:5px}
+.hidden{display:none!important}
+table{width:100%;border-collapse:collapse;font-size:12px}
+td,th{padding:10px 5px;text-align:center;border-bottom:1px solid var(--line)}
+th{color:var(--muted)}
+.badge{font-size:11px;padding:5px;border-radius:5px}
+footer{text-align:center;color:var(--muted);font-size:10px;padding:25px}
+@media(min-width:650px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+
+<header>
+<div class="brand">GT <span>HUB</span></div>
+<div class="subtitle">FOOTBALL INTELLIGENCE · PERFORMANCE · ANALYSIS</div>
+<div class="row" style="margin-top:18px">
+<span class="tag">MODE ANALYSE</span>
+<span class="tag green">SAUVEGARDE AUTOMATIQUE</span>
+</div>
+</header>
+
+<nav>
+<button class="active" data-page="home">Accueil</button>
+<button data-page="players">Joueurs</button>
+<button data-page="analysis">Analyses</button>
+<button data-page="combos">Combinaisons</button>
+<button data-page="settings">Réglages</button>
+</nav>
+
+<main>
+
+<section id="home">
+<h2>Tableau de bord</h2>
+<p>Vue générale de ton espace de travail footballistique.</p>
+<div class="grid">
+<div class="stat"><small>JOUEURS SUIVIS</small><strong id="totalPlayers">8</strong></div>
+<div class="stat"><small>MATCHS ENREGISTRÉS</small><strong id="totalMatches">0</strong></div>
+<div class="stat"><small>JOUEURS ANALYSABLES</small><strong id="analyzed">0</strong></div>
+<div class="stat"><small>SEUIL MODÈLE</small><strong id="thresholdHome">86%</strong></div>
+</div>
+<h2>Profils suivis</h2>
+<div id="homePlayers"></div>
+<div class="card">
+<h3>Principe du modèle</h3>
+<p>GT HUB exploite les résultats des 10 derniers matchs renseignés, compare les deux périodes de 5 matchs, prend en compte les titularisations et le temps de jeu.</p>
+<p>Les données manquantes ne sont jamais remplacées par des statistiques inventées.</p>
+</div>
+</section>
+
+<section id="players" class="hidden">
+<h2>Base des joueurs</h2>
+<p>Sélectionne un joueur pour consulter son historique et renseigner ses matchs.</p>
+<div id="playerList"></div>
+</section>
+
+<section id="analysis" class="hidden">
+<h2>Analyse des performances</h2>
+<label>Choisir un joueur</label>
+<select id="analysisPlayer"></select>
+<div id="analysisResult"></div>
+</section>
+
+<section id="combos" class="hidden">
+<h2>Générateur de combinaisons</h2>
+<p>Les sélections sont construites à partir des indicateurs disponibles.</p>
+<label>Format de combinaison</label>
+<select id="comboSize">
+<option value="5">Base 5 joueurs</option>
+<option value="6">Base +1 (6 joueurs)</option>
+<option value="7">Base +2 (7 joueurs)</option>
+<option value="8">Les 8 joueurs</option>
+</select>
+<label>Seuil minimum du modèle</label>
+<input id="comboThreshold" type="number" min="0" max="100" value="86">
+<button class="primary" style="width:100%" id="generateCombo">Générer la combinaison</button>
+<div id="comboResult"></div>
+</section>
+
+<section id="settings" class="hidden">
+<h2>Réglages</h2>
+<div class="card">
+<h3>Seuil du modèle</h3>
+<label>Seuil de sélection (%)</label>
+<input type="number" id="threshold" min="0" max="100" value="86">
+<button class="primary" id="saveSettings">Enregistrer</button>
+</div>
+<div class="card">
+<h3>Données</h3>
+<p>Toutes les données sont conservées sur cet appareil dans le navigateur.</p>
+<button class="secondary" id="exportData">Exporter mes données</button>
+<br><br>
+<label>Importer une sauvegarde JSON</label>
+<input type="file" id="importData" accept=".json,application/json">
+</div>
+<div class="card">
+<h3>Réinitialisation</h3>
+<p>Attention : cette action efface les données enregistrées.</p>
+<button class="danger" id="resetData">Tout réinitialiser</button>
+</div>
+</section>
+
+</main>
+<footer>GT HUB · FOOTBALL INTELLIGENCE · VERSION 1.0</footer>
+
+<script>
+const DEFAULT_PLAYERS=[
+{id:1,name:"Erling Haaland",team:"Manchester City",role:"Principal"},
+{id:2,name:"Kylian Mbappé",team:"Real Madrid",role:"Principal"},
+{id:3,name:"Vangelis Pavlidis",team:"Benfica",role:"Principal"},
+{id:4,name:"Raphinha",team:"FC Barcelone",role:"Principal"},
+{id:5,name:"Michael Olise",team:"Bayern Munich",role:"Principal"},
+{id:6,name:"Gift Orban",team:"Renfort",role:"Renfort"},
+{id:7,name:"Gustavo Varela",team:"Renfort",role:"Renfort"},
+{id:8,name:"Samuel Essende",team:"Renfort",role:"Renfort"}
+];
+
+const KEY="GTHUB_DATA_V1";
+
+function initialData(){
+return {players:DEFAULT_PLAYERS,matches:{},odds:{},threshold:86};
+}
+
+function load(){
+try{
+const saved=localStorage.getItem(KEY);
+if(!saved)return initialData();
+const d=JSON.parse(saved);
+return {...initialData(),...d};
+}catch(e){return initialData();}
+}
+
+let data=load();
+
+function save(){
+localStorage.setItem(KEY,JSON.stringify(data));
+updateDashboard();
+}
+
+function esc(s){
+return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+function matches(id){
+return (data.matches[id]||[]).slice().sort((a,b)=>a.date.localeCompare(b.date)).slice(-10);
+}
+
+function stats(id){
+const m=matches(id);
+if(!m.length)return null;
+const last=m.slice(-5);
+const previous=m.slice(0,5);
+const rate=a=>a.length?a.filter(x=>x.goal).length/a.length:0;
+const starts=m.filter(x=>x.started).length;
+const avg=m.reduce((s,x)=>s+Number(x.minutes),0)/m.length;
+const rateLast=rate(last);
+const ratePrevious=rate(previous);
+const base=(rateLast*.65+ratePrevious*.35)*100;
+const minutesFactor=Math.min(1,avg/75);
+const startFactor=.75+.25*(starts/m.length);
+const score=Math.round(base*minutesFactor*startFactor);
+return {
+count:m.length,
+goals:m.filter(x=>x.goal).length,
+starts,
+avg:Math.round(avg),
+rateLast:Math.round(rateLast*100),
+ratePrevious:Math.round(ratePrevious*100),
+score,
+last,
+previous
+};
+}
+
+function updateDashboard(){
+document.getElementById("totalPlayers").textContent=data.players.length;
+document.getElementById("totalMatches").textContent=Object.values(data.matches).reduce((s,a)=>s+a.length,0);
+document.getElementById("analyzed").textContent=data.players.filter(p=>stats(p.id)).length;
+document.getElementById("thresholdHome").textContent=data.threshold+"%";
+}
+
+function playerCard(p){
+const s=stats(p.id);
+return `<div class="card">
+<div class="player">
+<div class="player-info">
+<div class="player-name">${esc(p.name)}</div>
+<div class="player-meta">${esc(p.team)} · ${p.role}</div>
+</div>
+<div style="text-align:right">
+<div class="big ${s&&s.score>=data.threshold?'green':''}">${s?s.score+'%':'—'}</div>
+<div class="player-meta">${s?s.count+'/10 matchs':'Aucune donnée'}</div>
+</div>
+</div>
+<button class="secondary" style="width:100%;margin-top:12px" onclick="openPlayer(${p.id})">Consulter / renseigner</button>
+</div>`;
+}
+
+function renderPlayers(){
+document.getElementById("playerList").innerHTML=
+data.players.map(playerCard).join("");
+document.getElementById("homePlayers").innerHTML=
+data.players.map(p=>{
+const s=stats(p.id);
+return `<div class="card row">
+<div><strong>${esc(p.name)}</strong><div class="player-meta">${esc(p.team)}</div></div>
+<strong class="${s&&s.score>=data.threshold?'green':''}">${s?s.score+'%':'—'}</strong>
+</div>`;
+}).join("");
+const select=document.getElementById("analysisPlayer");
+const old=select.value;
+select.innerHTML=data.players.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join("");
+if(old)select.value=old;
+updateDashboard();
+}
+
+function openPlayer(id){
+const p=data.players.find(x=>x.id===id);
+if(!p)return;
+document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+document.querySelector('[data-page="players"]').classList.add("active");
+showPage("players");
+const existing=document.getElementById("playerDetail");
+if(existing)existing.remove();
+const s=stats(id);
+const box=document.createElement("div");
+box.id="playerDetail";
+box.className="card";
+box.innerHTML=`
+<div class="row"><h2>${esc(p.name)}</h2><span class="tag">${esc(p.role)}</span></div>
+<p>${esc(p.team)}</p>
+<h3>Enregistrer un match</h3>
+<label>Date du match</label>
+<input type="date" id="matchDate" value="${new Date().toISOString().slice(0,10)}">
+<label>Adversaire</label>
+<input id="opponent" placeholder="Nom de l'adversaire">
+<label>Minutes jouées</label>
+<input type="number" id="minutes" min="0" max="130" placeholder="90">
+<label>Statut</label>
+<select id="started"><option value="yes">Titulaire</option><option value="no">Remplaçant</option></select>
+<label>But marqué ?</label>
+<select id="goal"><option value="yes">Oui</option><option value="no">Non</option></select>
+<button class="primary" style="width:100%" onclick="addMatch(${id})">Enregistrer le match</button>
+<h3>Historique des matchs</h3>
+<div id="history"></div>
+<button class="secondary" onclick="closeDetail()">Fermer</button>`;
+document.getElementById("playerList").prepend(box);
+renderHistory(id);
+}
+
+function addMatch(id){
+const date=document.getElementById("matchDate").value;
+const opponent=document.getElementById("opponent").value.trim();
+const minutes=Number(document.getElementById("minutes").value);
+if(!date||!opponent||!Number.isFinite(minutes)||minutes<0||minutes>130){
+alert("Renseigne la date, l'adversaire et les minutes correctement.");
+return;
+}
+if(!data.matches[id])data.matches[id]=[];
+data.matches[id].push({
+date,opponent,minutes,
+started:document.getElementById("started").value==="yes",
+goal:document.getElementById("goal").value==="yes"
+});
+data.matches[id].sort((a,b)=>a.date.localeCompare(b.date));
+data.matches[id]=data.matches[id].slice(-10);
+save();
+renderPlayers();
+openPlayer(id);
+}
+
+function renderHistory(id){
+const m=matches(id).slice().reverse();
+document.getElementById("history").innerHTML=m.length?
+`<table><tr><th>Date</th><th>Adversaire</th><th>Min.</th><th>Statut</th><th>But</th><th></th></tr>
+${m.map(x=>`<tr>
+<td>${esc(x.date)}</td><td>${esc(x.opponent)}</td>
+<td>${x.minutes}</td><td>${x.started?'Titu':'Remp.'}</td>
+<td class="${x.goal?'green':'red'}">${x.goal?'Oui':'Non'}</td>
+<td><button class="danger" onclick="deleteMatch(${id},'${x.date}', '${esc(x.opponent).replace(/'/g,"\\'")}')">X</button></td>
+</tr>`).join("")}</table>`:
+"<p>Aucun match enregistré.</p>";
+}
+
+function deleteMatch(id,date,opponent){
+if(!confirm("Supprimer ce match ?"))return;
+data.matches[id]=data.matches[id].filter(x=>!(x.date===date&&x.opponent===opponent));
+save();
+openPlayer(id);
+}
+
+function closeDetail(){
+const d=document.getElementById("playerDetail");
+if(d)d.remove();
+}
+
+function renderAnalysis(){
+const id=Number(document.getElementById("analysisPlayer").value);
+const p=data.players.find(x=>x.id===id);
+const s=stats(id);
+const target=document.getElementById("analysisResult");
+if(!p||!s){
+target.innerHTML='<div class="card"><p>Pas assez de données. Renseigne les matchs du joueur pour lancer son analyse.</p></div>';
+return;
+}
+target.innerHTML=`
+<div class="card">
+<h3>${esc(p.name)}</h3>
+<div class="grid">
+<div class="stat"><small>INDICATEUR MODÈLE</small><strong>${s.score}%</strong></div>
+<div class="stat"><small>BUTS SUR 10 MATCHS</small><strong>${s.goals}/10</strong></div>
+<div class="stat"><small>5 DERNIERS MATCHS</small><strong>${s.rateLast}%</strong></div>
+<div class="stat"><small>5 PRÉCÉDENTS</small><strong>${s.ratePrevious}%</strong></div>
+</div>
+<h3>Comparaison des périodes</h3>
+<p>5 derniers matchs : ${s.rateLast}% de matchs avec but</p>
+<div class="bar"><i style="width:${s.rateLast}%"></i></div>
+<p>5 matchs précédents : ${s.ratePrevious}% de matchs avec but</p>
+<div class="bar"><i style="width:${s.ratePrevious}%"></i></div>
+<h3>Temps de jeu et titularisations</h3>
+<p>Moyenne : ${s.avg} minutes par match</p>
+<p>Titularisations : ${s.starts}/10 derniers matchs</p>
+<div class="bar"><i style="width:${s.starts/10*100}%"></i></div>
+<h3>Évaluation</h3>
+<p class="${s.score>=data.threshold?'green':'gold'}">${s.score>=data.threshold?'Seuil atteint':'Seuil non atteint'}</p>
+<p>Indicateur statistique interne basé sur les données saisies. Ce n'est pas une probabilité réelle garantie de marquer.</p>
+</div>`;
+}
+
+function generateCombo(){
+const size=Number(document.getElementById("comboSize").value);
+const threshold=Math.max(0,Math.min(100,Number(document.getElementById("comboThreshold").value)||0));
+const eligible=data.players.map(p=>({p,s:stats(p.id)}))
+.filter(x=>x.s&&x.s.score>=threshold)
+.sort((a,b)=>b.s.score-a.s.score);
+const target=document.getElementById("comboResult");
+if(eligible.length<size){
+target.innerHTML=`<div class="card"><p class="gold">Données insuffisantes : ${eligible.length} joueur(s) atteignent le seuil de ${threshold}%. Il en faut ${size}.</p></div>`;
+return;
+}
+const selected=eligible.slice(0,size);
+const product=selected.reduce((v,x)=>v*(Number(data.odds[x.p.id])||1),1);
+target.innerHTML=`
+<div class="card">
+<h3>Combinaison retenue : ${size} joueurs</h3>
+${selected.map((x,i)=>`<div class="row" style="padding:10px 0;border-bottom:1px solid var(--line)">
+<div><strong>${i+1}. ${esc(x.p.name)}</strong><div class="player-meta">${esc(x.p.team)}</div></div>
+<strong class="green">${x.s.score}%</strong>
+</div>`).join("")}
+<h3>Cotes Winamax</h3>
+${selected.map(x=>`<label>${esc(x.p.name)} — cote</label><input type="number" min="1" step="0.01" placeholder="Saisir la vraie cote" value="${data.odds[x.p.id]||''}" onchange="setOdd(${x.p.id},this.value)">`).join("")}
+<p>Coefficient cumulé des cotes renseignées : <strong>${selected.every(x=>Number(data.odds[x.p.id])>0)?product.toFixed(2):'En attente des cotes'}</strong></p>
+<p>Le coefficient est calculé uniquement avec les cotes que tu renseignes. Aucune cote fictive n'est utilisée.</p>
+</div>`;
+}
+
+function setOdd(id,value){
+const n=Number(value);
+if(n>1)data.odds[id]=n;
+else delete data.odds[id];
+save();
+}
+
+function showPage(page){
+document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
+document.getElementById(page).classList.remove("hidden");
+if(page==="analysis")renderAnalysis();
+if(page==="players")renderPlayers();
+}
+
+document.querySelectorAll("nav button").forEach(b=>{
+b.addEventListener("click",()=>{
+document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
+b.classList.add("active");
+showPage(b.dataset.page);
+});
+});
+
+document.getElementById("analysisPlayer").addEventListener("change",renderAnalysis);
+document.getElementById("generateCombo").addEventListener("click",generateCombo);
+
+document.getElementById("threshold").value=data.threshold;
+document.getElementById("comboThreshold").value=data.threshold;
+
+document.getElementById("saveSettings").addEventListener("click",()=>{
+const n=Number(document.getElementById("threshold").value);
+if(n<0||n>100||!Number.isFinite(n)){alert("Seuil invalide.");return;}
+data.threshold=n;
+document.getElementById("comboThreshold").value=n;
+save();
+renderPlayers();
+alert("Réglages sauvegardés.");
+});
+
+document.getElementById("exportData").addEventListener("click",()=>{
+const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+const a=document.createElement("a");
+a.href=URL.createObjectURL(blob);
+a.download="GT-HUB-sauvegarde.json";
+a.click();
+URL.revokeObjectURL(a.href);
+});
+
+document.getElementById("importData").addEventListener("change",async e=>{
+const file=e.target.files[0];
+if(!file)return;
+try{
+const imported=JSON.parse(await file.text());
+if(!Array.isArray(imported.players)||!imported.matches)throw new Error();
+data={...initialData(),...imported};
+save();
+renderPlayers();
+alert("Sauvegarde importée.");
+}catch(err){alert("Fichier de sauvegarde invalide.");}
+});
+
+document.getElementById("resetData").addEventListener("click",()=>{
+if(!confirm("Effacer définitivement toutes les données GT HUB ?"))return;
+data=initialData();
+save();
+renderPlayers();
+document.getElementById("threshold").value=data.threshold;
+alert("Données réinitialisées.");
+});
+
+renderPlayers();
+updateDashboard();
+</script>
+</body>
+</html>
